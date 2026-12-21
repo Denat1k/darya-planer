@@ -209,21 +209,61 @@ html.night .toast{background:var(--camel)}
 .intro h1{font-size:clamp(48px,9vw,84px)}
 .intro p{color:var(--mute);line-height:1.6;margin-bottom:22px}
 
+
+/* шапка-орбита */
+header.orbhead{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center}
+.hleft .hright{text-align:left;margin-top:18px;cursor:pointer}
+.hleft .hright .big{font-size:clamp(40px,4.6vw,62px)}
+.hleft .hbtns{justify-content:flex-start}
+.orb{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;position:relative}
+.orbfloat{position:relative;width:min(100%,440px);animation:floaty 7s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+#orbCv{width:100%;aspect-ratio:1;display:block;touch-action:none;cursor:grab}
+#orbCv:active{cursor:grabbing}
+.orbinfo{text-align:center;margin-top:-6px}
+.lvl{font-size:11px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}
+.lvl b{display:block;font-family:Cormorant;font-weight:500;font-size:64px;letter-spacing:0;line-height:.95;color:var(--ink)}
+.xp{font-family:Cormorant;font-size:24px}.xp small{font-size:15px;color:var(--mute)}
+.xpt{font-size:12px;color:var(--camel);margin-top:4px;letter-spacing:.04em}
+.debtchip{margin-top:12px;background:var(--plum);color:#F3EEE6;border:none;border-radius:99px;padding:7px 14px;font:500 11.5px Mont;letter-spacing:.08em;cursor:pointer}
+#xpPop{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
+.pop{position:absolute;font-family:Cormorant;font-size:40px;font-weight:600;color:var(--camel);animation:pop 1.4s cubic-bezier(.2,.7,.1,1) forwards;text-shadow:0 2px 20px var(--paper)}
+@keyframes pop{0%{opacity:0;transform:translateY(20px) scale(.8)}20%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-70px) scale(1.05)}}
+/* долги и перенос */
+.debt{display:grid;grid-template-columns:24px 1fr auto;gap:14px;align-items:center;padding:12px 12px 12px 14px;border:1px solid var(--line);border-left:3px solid var(--c,var(--plum));border-radius:14px;margin-bottom:8px;background:var(--solid);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .2s}
+.debt .dt b{display:block;font-weight:500;font-size:14px}
+.debt .dt span{font-size:11.5px;color:#A1564B;letter-spacing:.04em}
+.task{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .2s,box-shadow .2s}
+.task.late{border-color:rgba(161,86,75,.45)}
+.task.pressing,.debt.pressing{transform:scale(.96);box-shadow:0 0 0 3px var(--camel-soft)}
+.mvgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.mv{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:14px;padding:12px;font:500 13.5px Mont;cursor:pointer;text-align:left}
+.mv small{display:block;font-size:11px;color:var(--mute);font-weight:400;margin-top:3px}
+.mv:hover{border-color:var(--camel)}
+@media (max-width:720px){header.orbhead{grid-template-columns:1fr}.orbfloat{width:min(100%,340px)}.debt{grid-template-columns:24px 1fr}.debt .row{grid-column:2}}
+
 @media (max-width:1100px){.c3{grid-column:span 6}.c4{grid-column:span 6}.c5,.c7{grid-column:span 12}.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:720px){.ttl{flex-wrap:wrap}.weeknav{width:100%}.weeknav input{flex:1}header{grid-template-columns:1fr}.hright{text-align:left}.hbtns{justify-content:flex-start}.c3,.c4,.c5,.c6,.c7{grid-column:span 12}.week{grid-template-columns:1fr}.day{min-height:auto}.card{padding:20px 18px}}
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <div>
+  <header class="orbhead">
+    <div class="hleft">
       <div class="kick" id="today"></div>
       <h1 id="hello"></h1>
       <p class="quote" id="quote" title="Изменить мысли"></p>
-    </div>
-    <div>
       <div class="hright" id="mainBox" title="Изменить главную цель"></div>
       <div class="hbtns"><button class="ghost" id="installBtn" hidden>Установить</button><button class="ghost" id="themeBtn"></button><button class="ghost" id="setBtn">Настройки</button></div>
+    </div>
+    <div class="orb">
+      <div class="orbfloat"><canvas id="orbCv" aria-label="Сфера опыта — её можно крутить"></canvas><div id="xpPop"></div></div>
+      <div class="orbinfo">
+        <div class="lvl">уровень <b id="lvl">1</b></div>
+        <div class="xp" id="xp"></div>
+        <div class="xpt" id="xpToday"></div>
+        <button class="debtchip" id="debtChip" hidden></button>
+      </div>
     </div>
   </header>
 
@@ -240,6 +280,8 @@ html.night .toast{background:var(--camel)}
     <article class="card c7" style="animation-delay:.05s"><div class="ttl"><h2>Мои цели</h2><button class="add" data-new="goal">+ цель</button></div><div id="goals"></div></article>
     <article class="card c5" style="animation-delay:.12s"><div class="ttl"><h2>Мои успехи</h2><button class="add" data-new="win">+ успех</button></div><div class="wins" id="wins"></div></article>
 
+    <article class="card c12" id="debtCard" style="animation-delay:.16s"><div class="ttl"><h2>Долги</h2><span class="row"><span class="hint" id="debtHint"></span><button class="add" id="debtAll" hidden>всё на сегодня</button></span></div><div id="debts"></div></article>
+
     <article class="card c12" style="animation-delay:.19s">
       <div class="ttl"><h2>Мои дни</h2>
         <div class="weeknav"><button class="round" id="wPrev">‹</button><input type="date" id="wDate" title="Перейти к дате"><button class="round" id="wNext">›</button><button class="add" id="wToday">сегодня</button></div>
@@ -254,18 +296,14 @@ html.night .toast{background:var(--camel)}
     <article class="card c6 money" style="animation-delay:.4s"><div class="ttl"><h2>Деньги · <span id="monName"></span></h2><button class="add" data-new="money">+ запись</button></div><div id="money"></div></article>
     <article class="card c6" style="animation-delay:.47s"><div class="ttl"><h2>Счётчики</h2><button class="add" data-new="cnt">+ счётчик</button></div><div id="cnts"></div></article>
 
-    <article class="card c3" style="animation-delay:.54s"><div class="ttl"><h2>Сон сегодня</h2><button class="edit" id="sleepSet">цель</button></div>
+    <article class="card c4" style="animation-delay:.54s"><div class="ttl"><h2>Сон сегодня</h2><button class="edit" id="sleepSet">цель</button></div>
       <div class="dial"><svg viewBox="0 0 170 170" id="sleepSvg"></svg><div class="num" id="sleepH"></div></div>
       <div class="times"><label>Легла<select id="bed"></select></label><label>Встала<select id="wake"></select></label></div>
       <div class="hint" id="sleepAvg" style="margin-top:10px"></div></article>
-    <article class="card c3" style="animation-delay:.61s"><div class="ttl"><h2>Вода</h2><button class="edit" id="waterSet">цель</button></div>
+    <article class="card c4" style="animation-delay:.61s"><div class="ttl"><h2>Вода</h2><button class="edit" id="waterSet">цель</button></div>
       <div class="glassw"><svg class="glass" viewBox="0 0 72 104" id="glass"></svg><div><div class="num" id="waterN"></div><div class="small" id="waterOf" style="margin-top:8px"></div></div></div>
       <div class="row" style="margin-top:16px;justify-content:space-between"><button class="round" id="wMinus">−</button><button class="round" id="wPlus">+</button></div></article>
-    <article class="card c3" style="animation-delay:.68s;text-align:center"><div class="ttl"><h2>Фокус</h2><span class="hint" id="sessions"></span></div>
-      <div class="modes" id="modes"></div>
-      <div class="ring"><svg viewBox="0 0 160 160" id="ringSvg"></svg><div class="num" id="timer"></div></div>
-      <div class="row" style="justify-content:center"><button class="primary" id="tStart">Старт</button><button class="add" id="tReset">Сброс</button></div></article>
-    <article class="card c3" style="animation-delay:.75s"><div class="ttl"><h2>Как ты?</h2></div><div class="moods" id="moods"></div><div class="mweek" id="mweek"></div></article>
+    <article class="card c4" style="animation-delay:.68s"><div class="ttl"><h2>Как ты?</h2></div><div class="moods" id="moods"></div><div class="mweek" id="mweek"></div></article>
   </section>
 
   
@@ -300,7 +338,7 @@ const dateRu=s=>{const d=parse(s);return`${d.getDate()} ${MON[d.getMonth()]}${d.
 
 const EMPTY={name:'',main:null,quotes:[],cats:[],goals:[],wins:[],tasks:[],habits:[],hlog:{},trks:[],money:{entries:[],goals:{}},cnts:[],sleep:{},sleepGoal:8,water:{},waterGoal:8,mood:{},focus:{},focusMin:25,timer:null,theme:null};
 let S;try{S=Object.assign(structuredClone(EMPTY),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=structuredClone(EMPTY)}
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(S));if(window.__orbSync)window.__orbSync()};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1900)};
 
 /* ── универсальная форма ── */
@@ -393,7 +431,7 @@ function goals(){const el=$('#goals');if(!S.goals.length){el.innerHTML=`<div cla
     </div><button class="edit" data-ge="${g.id}">изм.</button></div>`}).join('');}
 $('#goals').onclick=e=>{const d=e.target.dataset,g=id=>S.goals.find(x=>x.id===id);
   if(e.target.closest('[data-e]'))return F.goal();
-  if(d.gc){const x=g(d.gc);x.done=!x.done;if(x.done){toast('Цель выполнена! Записала в успехи.');S.wins.push({id:uid(),date:today(),text:'Цель выполнена: '+x.title})}save();render()}
+  if(d.gc){const x=g(d.gc);x.done=!x.done;x.doneAt=x.done?today():null;if(x.done){toast('Цель выполнена! Записала в успехи.');S.wins.push({id:uid(),date:today(),text:'Цель выполнена: '+x.title})}save();render()}
   if(d.ge)F.goal(g(d.ge));
   if(d.gp){const x=g(d.gp);form({title:'Прогресс',sub:`${esc(x.title)} — сейчас ${fmt(x.cur)} из ${fmt(x.target)} ${esc(x.unit||'')}`,
     fields:[{k:'add',label:'Добавить (можно с минусом)',type:'number',ph:'например, 5000'},{k:'cur',label:'Или точное значение сейчас',type:'number'}],values:{},
@@ -411,16 +449,16 @@ wStart=monOf(new Date());
 function week(){const days=[...Array(7)].map((_,i)=>{const d=new Date(wStart);d.setDate(wStart.getDate()+i);return iso(d)});$('#wDate').value=days[0];
   $('#week').innerHTML=days.map(k=>{const d=parse(k);const ts=S.tasks.filter(t=>t.date===k).sort((a,b)=>(a.time||'99')>(b.time||'99')?1:-1);
     return`<div class="day${k===today()?' today':''}" data-d="${k}"><h3><span>${WD[d.getDay()]}</span><b>${d.getDate()}</b></h3>
-    ${ts.map(t=>`<div class="task${t.done?' done':''}" draggable="true" data-t="${t.id}" style="${catColor(t.cat)?`--c:${catColor(t.cat)}`:''}"><i class="mini" data-td="${t.id}"></i><span>${t.time?`<span class="tm">${t.time}</span> `:''}${esc(t.text)}</span></div>`).join('')}
+    ${ts.map(t=>`<div class="task${t.done?' done':''}${t.date<today()&&!t.done?' late':''}" draggable="${FINE}" data-t="${t.id}" style="${catColor(t.cat)?`--c:${catColor(t.cat)}`:''}"><i class="mini" data-td="${t.id}"></i><span>${t.time?`<span class="tm">${t.time}</span> `:''}${esc(t.text)}</span></div>`).join('')}
     <button class="addt" data-add="${k}">+ задача</button></div>`}).join('');
   $('#legend').innerHTML=S.cats.map(c=>`<span><i style="background:${c.color}"></i>${esc(c.name)}</span>`).join('')+`<button class="edit" id="catsBtn">${S.cats.length?'изменить категории':'+ категории задач'}</button>`;
   $('#catsBtn').onclick=settings;}
-$('#week').onclick=e=>{const a=e.target.dataset.add,td=e.target.dataset.td,t=e.target.closest('.task');
-  if(a)return F.task(null,a);if(td){const x=S.tasks.find(q=>q.id===td);x.done=!x.done;save();week();return}if(t)F.task(S.tasks.find(q=>q.id===t.dataset.t))};
+$('#week').onclick=e=>{if(lpFired){lpFired=false;return}const a=e.target.dataset.add,td=e.target.dataset.td,t=e.target.closest('.task');
+  if(a)return F.task(null,a);if(td){const x=S.tasks.find(q=>q.id===td);setDone(x,!x.done);save();week();debts();return}if(t)F.task(S.tasks.find(q=>q.id===t.dataset.t))};
 let drag;$('#week').addEventListener('dragstart',e=>{drag=e.target.dataset.t});
 $('#week').addEventListener('dragover',e=>{const d=e.target.closest('.day');if(d){e.preventDefault();d.classList.add('over')}});
 $('#week').addEventListener('dragleave',e=>{const d=e.target.closest('.day');if(d)d.classList.remove('over')});
-$('#week').addEventListener('drop',e=>{const d=e.target.closest('.day');if(!d||!drag)return;S.tasks.find(q=>q.id===drag).date=d.dataset.d;drag=null;save();week()});
+$('#week').addEventListener('drop',e=>{const d=e.target.closest('.day');if(!d||!drag)return;S.tasks.find(q=>q.id===drag).date=d.dataset.d;drag=null;save();week();debts()});
 $('#wPrev').onclick=()=>{wStart.setDate(wStart.getDate()-7);week()};$('#wNext').onclick=()=>{wStart.setDate(wStart.getDate()+7);week()};
 $('#wToday').onclick=()=>{wStart=monOf(new Date());week()};$('#wDate').onchange=e=>{if(e.target.value){wStart=monOf(parse(e.target.value));week()}};
 
@@ -491,24 +529,114 @@ $('#wPlus').onclick=()=>{const t=today();S.water[t]=(S.water[t]||0)+1;save();wat
 $('#wMinus').onclick=()=>{const t=today();S.water[t]=Math.max(0,(S.water[t]||0)-1);save();water()};
 $('#waterSet').onclick=()=>form({title:'Цель по воде',fields:[{k:'g',label:'Стаканов в день',type:'number'}],values:{g:S.waterGoal},onSave:v=>{S.waterGoal=+v.g||8}});
 
-/* ── фокус ── */
-let mode='work',tI;const R=70,C=2*Math.PI*R;const lens=()=>({work:S.focusMin||25,rest:5});
-function modes(){$('#modes').innerHTML=`<button data-m="work" class="${mode==='work'?'on':''}">Работа ${lens().work}</button><button data-m="rest" class="${mode==='rest'?'on':''}">Пауза 5</button><button data-m="set">⚙</button>`}
-$('#modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;if(m==='set')return form({title:'Длина фокуса',fields:[{k:'m',label:'Минут работы',type:'number'}],values:{m:S.focusMin},onSave:v=>{S.focusMin=+v.m||25}});if(S.timer&&S.timer.end)return;mode=m;S.timer=null;save();modes();tick()};
-function tick(){const len=lens()[mode]*60;let left=len;const t=S.timer;
-  if(t&&t.end){left=Math.max(0,Math.round((t.end-Date.now())/1000));if(!left){clearInterval(tI);S.timer=null;if(mode==='work'){S.focus[today()]=(S.focus[today()]||0)+1;toast('Фокус-сессия закончена. Пауза!')}else toast('Пауза закончилась');save();$('#tStart').textContent='Старт';left=len;$('#sessions').textContent=`сегодня: ${S.focus[today()]||0}`}}
-  else if(t&&t.left!=null)left=t.left;
-  $('#timer').textContent=`${pad(left/60|0)}:${pad(left%60)}`;
-  $('#ringSvg').innerHTML=`<circle cx="80" cy="80" r="${R}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="80" cy="80" r="${R}" fill="none" stroke="var(--camel)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(left/len)}"/>`;}
-$('#tStart').onclick=()=>{const t=S.timer;if(t&&t.end){S.timer={left:Math.round((t.end-Date.now())/1000),mode};clearInterval(tI);$('#tStart').textContent='Дальше'}else{const left=t&&t.left!=null?t.left:lens()[mode]*60;S.timer={end:Date.now()+left*1000,mode};tI=setInterval(tick,1000);$('#tStart').textContent='Пауза'}save();tick()};
-$('#tReset').onclick=()=>{clearInterval(tI);S.timer=null;save();$('#tStart').textContent='Старт';tick()};
-
 /* ── настроение ── */
 const MOODS=[['пусто','M8 22 Q15 18 22 22'],['так себе','M9 21 L21 21'],['ровно','M9 20 Q15 22 21 20'],['хорошо','M8 18 Q15 24 22 18'],['огонь','M7 17 Q15 27 23 17 Z']];
 function moods(){const cur=S.mood[today()];
   $('#moods').innerHTML=MOODS.map((m,i)=>`<button class="mood${cur===i?' on':''}" data-m="${i}"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="10.5" cy="12" r="1.3" fill="currentColor"/><circle cx="19.5" cy="12" r="1.3" fill="currentColor"/><path d="${m[1]}" fill="${i===4?'currentColor':'none'}" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>${m[0]}</button>`).join('');
   $('#mweek').innerHTML=[...Array(7)].map((_,i)=>{const d=dayOff(6-i),v=S.mood[d];return`<div><b style="${v!=null?`background:var(--camel);opacity:${[.25,.4,.6,.8,1][v]}`:''}"></b>${WD[parse(d).getDay()]}</div>`}).join('');}
 $('#moods').onclick=e=>{const b=e.target.closest('.mood');if(!b)return;S.mood[today()]=+b.dataset.m;save();moods()};
+
+
+/* ── перенос задачи: долгое нажатие (или правый клик) ── */
+const FINE=matchMedia('(pointer:fine)').matches;
+let lpTimer=null,lpFired=false,lpStart=null;
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+function setDone(t,v){t.done=v;t.doneAt=v?today():null}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('.task,.debt');if(!el||e.target.closest('button,.mini,.check'))return;
+  lpStart=[e.clientX,e.clientY];clearTimeout(lpTimer);el.classList.add('pressing');
+  lpTimer=setTimeout(()=>{lpFired=true;el.classList.remove('pressing');if(navigator.vibrate)navigator.vibrate(12);moveSheet(el.dataset.t)},520)});
+const lpCancel=()=>{clearTimeout(lpTimer);document.querySelectorAll('.pressing').forEach(x=>x.classList.remove('pressing'))};
+document.addEventListener('pointerup',lpCancel);document.addEventListener('pointercancel',lpCancel);
+document.addEventListener('pointermove',e=>{if(lpStart&&Math.hypot(e.clientX-lpStart[0],e.clientY-lpStart[1])>10)lpCancel()});
+document.addEventListener('contextmenu',e=>{const el=e.target.closest('.task,.debt');if(!el)return;e.preventDefault();lpFired=true;moveSheet(el.dataset.t)});
+function moveSheet(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;const nm=new Date();const toMon=((8-nm.getDay())%7)||7;
+  const opts=[['Сегодня',today()],['Завтра',addDays(today(),1)],['Послезавтра',addDays(today(),2)],['Следующий понедельник',addDays(today(),toMon)]];
+  $('#sheet').innerHTML=`<h3>Перенести</h3><p class="sub">${esc(t.text)} · сейчас: ${dateRu(t.date)}</p>
+  <div class="mvgrid">${opts.map(([l,d])=>`<button class="mv" data-to="${d}">${l}<small>${dateRu(d)}</small></button>`).join('')}</div>
+  <label>Или выбери день<input type="date" id="mvDate" value="${addDays(today(),1)}"></label>
+  <div class="btns"><span class="row"><button class="add" id="mvDone">${t.done?'Вернуть в работу':'Выполнено'}</button><button class="add" id="mvEdit">Изменить</button></span><button class="primary" id="mvGo">Перенести</button></div>`;
+  const go=d=>{t.date=d;save();week();debts();$('#modal').classList.remove('on');toast('Перенесла на '+dateRu(d))};
+  $$('#sheet .mv').forEach(b=>b.onclick=()=>go(b.dataset.to));
+  $('#mvGo').onclick=()=>{const v=$('#mvDate').value;if(v)go(v)};
+  $('#mvDone').onclick=()=>{setDone(t,!t.done);save();week();debts();$('#modal').classList.remove('on')};
+  $('#mvEdit').onclick=()=>{$('#modal').classList.remove('on');setTimeout(()=>F.task(t),60)};
+  $('#modal').classList.add('on');}
+
+/* ── долги: невыполненные задачи прошлых дней ── */
+function debts(){const list=S.tasks.filter(t=>!t.done&&t.date<today()).sort((a,b)=>a.date>b.date?1:-1);const el=$('#debts');
+  $('#debtAll').hidden=list.length<2;$('#debtHint').textContent=list.length?`${list.length} ${list.length%10===1&&list.length%100!==11?'задача':list.length%10>=2&&list.length%10<=4&&(list.length%100<10||list.length%100>=20)?'задачи':'задач'}`:'';
+  const chip=$('#debtChip');chip.hidden=!list.length;chip.textContent=`долги: ${list.length}`;
+  if(!list.length){el.innerHTML=`<div class="hint">Долгов нет — всё, что было запланировано, сделано или перенесено. Так держать.</div>`;return}
+  el.innerHTML=list.map(t=>{const n=daysBetween(t.date,today());return`<div class="debt" data-t="${t.id}" style="${catColor(t.cat)?`--c:${catColor(t.cat)}`:''}">
+    <button class="check" data-dd="${t.id}" aria-label="выполнено"></button>
+    <div class="dt"><b>${esc(t.text)}</b><span>${dateRu(t.date)} · ${n===1?'вчера':n+' дн. назад'}</span></div>
+    <span class="row"><button class="add" data-dtoday="${t.id}">на сегодня</button><button class="add" data-dmove="${t.id}">перенести</button></span></div>`}).join('')+`<div class="hint" style="margin-top:10px">Зажми задачу, чтобы выбрать день.</div>`;}
+$('#debts').onclick=e=>{if(lpFired){lpFired=false;return}const d=e.target.dataset,t=id=>S.tasks.find(x=>x.id===id);
+  if(d.dd){setDone(t(d.dd),true);save();debts();week();toast('Долг закрыт')}
+  if(d.dtoday){t(d.dtoday).date=today();save();debts();week();toast('Перенесла на сегодня')}
+  if(d.dmove)moveSheet(d.dmove)};
+$('#debtAll').onclick=()=>{S.tasks.filter(t=>!t.done&&t.date<today()).forEach(t=>t.date=today());save();debts();week();toast('Все долги — на сегодня')};
+$('#debtChip').onclick=()=>$('#debtCard').scrollIntoView({behavior:'smooth',block:'start'});
+
+/* ── опыт: считается из сделанного, поэтому снятая галочка честно забирает XP ── */
+const XP={task:10,habit:5,trk:10,goal:50};
+function xpCalc(){const t0=today();let all=0,day=0;
+  S.tasks.forEach(t=>{if(t.done){all+=XP.task;if(t.doneAt===t0)day+=XP.task}});
+  Object.entries(S.hlog).forEach(([d,l])=>Object.values(l).forEach(v=>{if(v){all+=XP.habit;if(d===t0)day+=XP.habit}}));
+  S.trks.forEach(t=>Object.entries(t.marks||{}).forEach(([d,v])=>{if(v){all+=XP.trk;if(d===t0)day+=XP.trk}}));
+  S.goals.forEach(g=>{if(g.done){all+=XP.goal;if(g.doneAt===t0)day+=XP.goal}});
+  let lvl=1,rest=all,need=100;while(rest>=need){rest-=need;lvl++;need=100+50*(lvl-1)}
+  return{all,day,lvl,rest,need}}
+function orbSync(){const x=xpCalc();
+  $('#lvl').textContent=x.lvl;$('#xp').innerHTML=`${fmt(x.rest)} <small>/ ${fmt(x.need)} XP</small>`;$('#xpToday').textContent=x.day?`сегодня +${x.day} XP`:'отмечай сделанное — сфера наполняется';
+  ORB.target=x.rest/x.need;
+  if(S.lastXP!=null&&x.all>S.lastXP){const g=x.all-S.lastXP;xpPop('+'+g+' XP');ORB.pulse=1}
+  if(S.lastLvl!=null&&x.lvl>S.lastLvl){ORB.pulse=2;ORB.fill=0;toast(`Новый уровень — ${x.lvl}!`)}
+  if(S.lastXP!==x.all||S.lastLvl!==x.lvl){S.lastXP=x.all;S.lastLvl=x.lvl;localStorage.setItem(KEY,JSON.stringify(S))}}
+function xpPop(t){const e=document.createElement('div');e.className='pop';e.textContent=t;$('#xpPop').appendChild(e);setTimeout(()=>e.remove(),1400)}
+
+/* ── сфера: клетки на поверхности + «жидкость» опыта + частицы внутри; крутится пальцем ── */
+const ORB={yaw:.4,pitch:-.32,vYaw:.0035,vPitch:0,fill:0,target:0,pulse:0,drag:null};
+(function(){const cv=$('#orbCv'),cx=cv.getContext('2d');const N=430,GA=Math.PI*(3-Math.sqrt(5));
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const P=[...Array(N)].map((_,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),f=i*GA;return{x:Math.cos(f)*r,y,z:Math.sin(f)*r,ph:rnd()*6.28}});
+  const B=[...Array(80)].map(()=>({a:rnd()*6.28,r:Math.sqrt(rnd())*.85,y:-1+rnd()*1.2,s:.002+rnd()*.004,sz:.6+rnd()}));
+  let W=0,H=0,col={};
+  function size(){const d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;W=w*d;H=w*d;cv.width=W;cv.height=H}
+  function colors(){const cs=getComputedStyle(document.documentElement);col={camel:cs.getPropertyValue('--camel').trim(),choc:cs.getPropertyValue('--choc').trim(),ink:cs.getPropertyValue('--ink').trim(),plum:cs.getPropertyValue('--plum').trim(),night:document.documentElement.classList.contains('night')}}
+  const hex=(x,y,r)=>{cx.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;cx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}cx.closePath()};
+  const rgb=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+  const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+  let fr=0;
+  function draw(ts){requestAnimationFrame(draw);if(document.hidden||!W)return;const t=ts/1000;if(fr++%60===0)colors();
+    if(!ORB.drag){ORB.yaw+=ORB.vYaw;ORB.pitch+=ORB.vPitch;ORB.vYaw+=(.0035-ORB.vYaw)*.02;ORB.vPitch*=.94;ORB.pitch+=(-.32-ORB.pitch)*.01}
+    ORB.fill+=(ORB.target-ORB.fill)*.035;ORB.pulse*=.95;
+    const R=W*.36*(1+.035*ORB.pulse),c0=W/2,c1=H/2,cy=Math.cos(ORB.yaw),sy=Math.sin(ORB.yaw),cp=Math.cos(ORB.pitch),sp=Math.sin(ORB.pitch);
+    const L=-1+2*Math.max(.015,ORB.fill);
+    cx.clearRect(0,0,W,H);
+    const cam=rgb(col.camel||'#B98D67'),cho=rgb(col.choc||'#4A2C22'),ink=rgb(col.ink||'#1A1716'),plum=rgb(col.plum||'#4A2233');
+    const g=cx.createRadialGradient(c0,c1,R*.2,c0,c1,R*1.55);g.addColorStop(0,`rgba(${cam},${.10+.28*ORB.fill+.25*Math.min(1,ORB.pulse)})`);g.addColorStop(1,`rgba(${cam},0)`);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    const rot=(x,y,z)=>{const x1=x*cy-z*sy,z1=x*sy+z*cy;const y2=y*cp-z1*sp,z2=y*sp+z1*cp;return[x1,y2,z2]};
+    const wave=(x,z)=>.055*Math.sin(2.6*x+t*1.6)+.035*Math.sin(3.4*z-t*1.2);
+    const items=[];
+    P.forEach(p=>{const w=1+.014*Math.sin(t*1.8+p.ph);const[x,y,z]=rot(p.x*w,p.y*w,p.z*w);items.push([z,0,x,y,y<L+wave(x,z),p.ph])});
+    B.forEach(b=>{b.y+=b.s;b.a+=.006;const top=L-.04;if(b.y>top){b.y=-.95;b.r=Math.sqrt(Math.random())*.8}
+      const lim=Math.sqrt(Math.max(0,1-b.y*b.y))*.92,rr=Math.min(b.r,lim);const bx=Math.cos(b.a)*rr,bz=Math.sin(b.a)*rr;
+      if(b.y<top)items.push([bz,1,bx,b.y,true,b.sz])});
+    items.sort((a,b)=>a[0]-b[0]);
+    const cell=W*.0205;
+    for(const[z,kind,x,y,filled,ex]of items){const d=(z+1)/2,sx=c0+R*x*(1+z*.08),syy=c1-R*y*(1+z*.08);
+      if(kind===1){cx.fillStyle=`rgba(${mix(cam,[255,255,255],.35)},${.25+.45*d})`;cx.beginPath();cx.arc(sx,syy,cell*.28*ex*(.7+.5*d),0,7);cx.fill();continue}
+      const r=cell*(.62+.45*d);
+      if(filled){const c=mix(mix(cho,plum,.25),cam,.35+.55*d);hex(sx,syy,r*.92);cx.fillStyle=`rgba(${c},${.38+.62*d})`;cx.fill();
+        if(d>.6){cx.strokeStyle=`rgba(255,255,255,${(d-.6)*.6})`;cx.lineWidth=W*.0015;cx.stroke()}}
+      else{hex(sx,syy,r*.8);cx.strokeStyle=`rgba(${col.night?[241,235,226]:ink},${.07+.24*d})`;cx.lineWidth=W*.0018;cx.stroke()}}
+    cx.beginPath();cx.arc(c0,c1,R*1.04,0,7);cx.strokeStyle=`rgba(${cam},${.18+.3*Math.min(1,ORB.pulse)})`;cx.lineWidth=W*.002;cx.stroke();}
+  size();colors();addEventListener('resize',size);requestAnimationFrame(draw);
+  cv.addEventListener('pointerdown',e=>{ORB.drag=[e.clientX,e.clientY,performance.now()];cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!ORB.drag)return;const dx=e.clientX-ORB.drag[0],dy=e.clientY-ORB.drag[1];ORB.yaw+=dx*.01;ORB.pitch=Math.max(-1.3,Math.min(1.3,ORB.pitch+dy*.01));ORB.vYaw=dx*.01;ORB.vPitch=dy*.006;ORB.drag=[e.clientX,e.clientY]});
+  const up=()=>{ORB.drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  window.__orbSync=orbSync;})();
 
 /* ── копии ── */
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download=`planer-${today()}.json`;a.click()};
@@ -520,8 +648,7 @@ function intro(){if(S.name)return;$('#intro').classList.add('on');$('#introName'
   const go=()=>{const n=$('#introName').value.trim();if(!n)return;S.name=n;save();$('#intro').classList.remove('on');render()};
   $('#introGo').onclick=go;$('#introName').onkeydown=e=>{if(e.key==='Enter')go()};}
 
-function render(){theme();head();goals();wins();week();habits();trks();money();cnts();sleep();water();modes();$('#sessions').textContent=`сегодня: ${S.focus[today()]||0}`;tick();moods()}
-if(S.timer&&S.timer.mode)mode=S.timer.mode;
+function render(){theme();head();goals();wins();debts();week();habits();trks();money();cnts();sleep();water();moods();orbSync()}
 render();intro();
 /* приложение: офлайн и установка */
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -536,7 +663,6 @@ $('#copyUrl').onclick=async()=>{const u=$('#myUrl').value;try{await navigator.cl
 // тема в статус-баре телефона
 const metaTheme=()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=document.documentElement.classList.contains('night')?'#12100F':'#F3EEE6'};metaTheme();
 $('#themeBtn').addEventListener('click',metaTheme);setInterval(metaTheme,60000);
-if(S.timer&&S.timer.end){tI=setInterval(tick,1000);$('#tStart').textContent='Пауза'}
 setInterval(()=>{head();if(S.theme==null)theme()},60000);
 </script>
 </body>

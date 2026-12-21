@@ -1,5 +1,5 @@
 // Офлайн-режим: всё приложение кладётся в кэш при установке; при обновлении версии кэш меняется
-const V='planer-v3';
+const V='planer-v4';
 const FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png',
   './fonts/CormorantGaramond-500.ttf','./fonts/CormorantGaramond-500i.ttf','./fonts/CormorantGaramond-600.ttf','./fonts/Montserrat-400.ttf','./fonts/Montserrat-500.ttf','./fonts/Montserrat-600.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)));self.skipWaiting()});
